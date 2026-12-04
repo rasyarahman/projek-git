@@ -159,6 +159,64 @@ body {
     scroll-margin-top: 25px;
 }
 
+.event-banner{
+    align-items: center;
+    margin-bottom: 30px;
+    padding: 35px 45px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: linear-gradient(120deg, #5b4be7, #7969f5, #a18cfb);
+    color: white;
+    min-height: 200px;
+    box-shadow: 0 8px 25px rgb(91, 75, 231, 0.18);
+}
+
+.banner-content{
+    max-width: 600px;
+    z-index: 2;
+}
+
+.banner-label{
+    display: inline-block;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    background: rgb(255, 255, 255, 0.18);
+    padding: 7px 13px;
+    border-radius: 20px;
+    margin-bottom: 15px;
+}
+
+.banner-content h2{
+    font-size: 27px;
+    margin-bottom: 12px;
+    color: white;
+}
+
+.banner-content p {
+    font-size: 14px;
+    line-height: 1.7;
+    color: rgb(255, 255,255, 0.9);
+    margin-bottom: 22px;
+}
+
+.banner-btn{
+    display: inline-block;
+    text-decoration: none;
+    background: white;
+    color: #5b4be7;
+    padding: 11px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.banner-btn:hover{
+    background: #f0edff;
+    transform: translateY(-3px);
+}
+
 .section-heading {
     margin-bottom: 20px;
 }
@@ -385,6 +443,23 @@ body {
 }
 
 @media (max-width: 1100px) {
+    .event-banner{
+        padding: 25px;
+        min-height: 180px;
+    }
+
+    .banner-content{
+        max-width: 100%;
+    }
+
+    .banner-content h2{
+        font-size: 22px;
+    }
+
+    .banner-content p{
+        font-size: 13px;
+    }
+
     .stats-grid {
         grid-template-columns: repeat(2, 1fr);
     }
@@ -440,5 +515,29 @@ body {
 
     .welcome-icon {
         font-size: 35px;
+    }
+
+    .event-banner{
+        padding: 22px 20px;
+        min-height: auto;
+    }
+
+    .banner-content{
+        max-width: 100%;
+    }
+
+    .banner-content h2{
+        font-size: 20px;
+        line-height: 1.4;
+    }
+
+    .banner-content p{
+        font-size: 13px;
+        line-height: 1.6;
+    }
+    
+    .banner-btn{
+        padding: 10px 16px;
+        font-size: 12px;
     }
 }
