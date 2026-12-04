@@ -393,6 +393,9 @@ document
         participant.email,
         event.name,
         event.date,
+        event.category,
+        event.time,
+        event.location,
       ]),
     );
 
@@ -401,8 +404,15 @@ document
       return;
     }
 
-    const headers = ["Nama Peserta", "Email", "Nama Acara", "Tanggal Acara"];
-
+    const headers = [
+      "Nama Peserta",
+      "Email",
+      "Nama Acara",
+      "Tanggal Acara",
+      "Kategori Acara",
+      "Waktu Acara",
+      "Lokasi Acara",
+    ];
     const csvContent = [headers, ...participants]
       .map((row) =>
         row
