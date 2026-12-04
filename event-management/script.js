@@ -1,6 +1,41 @@
 const STORAGE_KEY = "eventify_events";
+const THEME_KEY = "eventify_theme";
+const EVENTS_PER_PAGE = 6;
 
 let events = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+let currentPage = 1;
+
+function darkMode(theme) {
+    const isDark = theme === "dark";
+    document.documentElement.dataset.theme = isDark ? "dark" : "light";
+
+    const icon = document.getElementById("themeicon");
+    const label = document.getElementById("themelabel");
+    const toggle = document.getElementById("themetoggle");
+
+    if (icon) icon.textContent = isDark ? "☀️" : "🌙";
+    if (label) label.textContent = isDark ? "Light" : "Dark";
+    if (toggle) {
+        toggle.setAttribute(
+            "aria-label",
+            isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap"
+        );
+        toggle.title = isDark ? "Mode terang" : "Mode gelap";
+    }
+}
+
+const savedTheme = localStorage.getItem(THEME_KEY);
+const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
+darkMode(savedTheme || preferredTheme);
+
+document.getElementById("themetoggle").addEventListener("click", () => {
+    const currentTheme = document.documentElement.dataset.theme;
+    const nextTheme = currentTheme === "dark" ? "light" : "dark";
+    localStorage.setItem(THEME_KEY, nextTheme);
+    darkMode(nextTheme);
+});
 
 const eventModal = document.getElementById("eventModal");
 const participantModal = document.getElementById("participantModal");
@@ -8,6 +43,7 @@ const eventForm = document.getElementById("eventForm");
 const participantForm = document.getElementById("participantForm");
 
 const eventList = document.getElementById("eventList");
+const pagination = document.getElementById("pagination");
 
 function saveData() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
@@ -88,28 +124,40 @@ function renderEvents() {
     return matchesSearch && matchesCategory && matchesStatus;
   });
 
-  if (filteredEvents.length === 0) {
-    eventList.innerHTML = `
+    const totalPages = Math.ceil(filteredEvents.length / EVENTS_PER_PAGE);
+
+    if (totalPages > 0 && currentPage > totalPages) {
+        currentPage = totalPages;
+    }
+
+    if (filteredEvents.length === 0) {
+        currentPage = 1;
+        eventList.innerHTML = `
             <div class="empty-state">
                 <h3>Belum ada acara ditemukan</h3>
                 <p>Tambahkan acara baru atau ubah filter pencarian.</p>
             </div>
         `;
-    updateDashboard();
-    return;
-  }
+        renderPagination(0);
+        updateDashboard();
+        return;
+    }
 
-  eventList.innerHTML = filteredEvents
-    .map((event) => {
-      const eventStatus = getEventStatus(event.date);
-      const participants = event.participants || [];
-      const capacity = Number(event.capacity);
-      const percentage =
-        capacity > 0
-          ? Math.min((participants.length / capacity) * 100, 100)
-          : 0;
+    const startIndex = (currentPage - 1) * EVENTS_PER_PAGE;
+    const pageEvents = filteredEvents.slice(
+        startIndex,
+        startIndex + EVENTS_PER_PAGE
+    );
 
-      return `
+    eventList.innerHTML = pageEvents.map(event => {
+        const eventStatus = getEventStatus(event.date);
+        const participants = event.participants || [];
+        const capacity = Number(event.capacity);
+        const percentage = capacity > 0
+            ? Math.min((participants.length / capacity) * 100, 100)
+            : 0;
+
+        return `
             <article class="event-card">
                 <span class="category-badge">
                     ${escapeHTML(event.category)}
@@ -153,7 +201,45 @@ function renderEvents() {
     })
     .join("");
 
-  updateDashboard();
+    renderPagination(totalPages);
+    updateDashboard();
+}
+
+function renderPagination(totalPages) {
+    if (totalPages <= 1) {
+        pagination.innerHTML = "";
+        return;
+    }
+
+    const pages = [];
+    pages.push(`
+        <button class="pagination-btn" type="button"
+            data-page="${currentPage - 1}" ${currentPage === 1 ? "disabled" : ""}
+            aria-label="Halaman sebelumnya">
+            &laquo;
+        </button>
+    `);
+
+    for (let page = 1; page <= totalPages; page++) {
+        pages.push(`
+            <button class="pagination-btn ${page === currentPage ? "active" : ""}"
+                type="button" data-page="${page}"
+                ${page === currentPage ? 'aria-current="page"' : ""}
+                aria-label="Halaman ${page}">
+                ${page}
+            </button>
+        `);
+    }
+
+    pages.push(`
+        <button class="pagination-btn" type="button"
+            data-page="${currentPage + 1}" ${currentPage === totalPages ? "disabled" : ""}
+            aria-label="Halaman berikutnya">
+            &raquo;
+        </button>
+    `);
+
+    pagination.innerHTML = pages.join("");
 }
 
 function openEventModal(event = null) {
@@ -368,16 +454,35 @@ eventList.addEventListener("click", function (e) {
   }
 });
 
-document.getElementById("searchInput").addEventListener("input", renderEvents);
-document
-  .getElementById("categoryFilter")
-  .addEventListener("change", renderEvents);
-document
-  .getElementById("statusFilter")
-  .addEventListener("change", renderEvents);
+document.getElementById("searchInput").addEventListener("input", () => {
+    currentPage = 1;
+    renderEvents();
+});
 
-eventModal.addEventListener("click", (e) => {
-  if (e.target === eventModal) closeEventModal();
+document.getElementById("categoryFilter").addEventListener("change", () => {
+    currentPage = 1;
+    renderEvents();
+});
+
+document.getElementById("statusFilter").addEventListener("change", () => {
+    currentPage = 1;
+    renderEvents();
+});
+
+pagination.addEventListener("click", function(e) {
+    const button = e.target.closest("[data-page]");
+    if (!button || button.disabled) return;
+
+    currentPage = Number(button.dataset.page);
+    renderEvents();
+    document.getElementById("events").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+});
+
+eventModal.addEventListener("click", e => {
+    if (e.target === eventModal) closeEventModal();
 });
 
 participantModal.addEventListener("click", (e) => {

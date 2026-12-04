@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
@@ -22,87 +22,94 @@
     </aside>
 
     <main class="main-content">
-      <header class="topbar">
-        <div>
-          <h1>Event Management</h1>
-          <p>Kelola acara dan peserta dalam satu tempat.</p>
-        </div>
-        <button class="primary-btn" id="openModalBtn">+ Tambah Acara</button>
-      </header>
+        <header class="topbar">
+            <div>
+                <h1>Event Management</h1>
+                <p>Kelola acara dan peserta dalam satu tempat</p>
+            </div>
+            <div class="topbar-actions">
+                <button class="theme-toggle" id="themetoggle" type="button"
+                    aria-label="Aktifkan mode gelap" title="Mode gelap">
+                    <span id="themeicon" aria-hidden="true">🌙</span>
+                    <span id="themelabel">Dark</span>
+                </button>
+                <button class="primary-btn" id="openModalBtn">
+                    + Tambah Acara
+                </button>
+            </div>
+        </header>
 
-      <section id="dashboard">
-        <div class="welcome">
-          <div>
-            <h2>Selamat Datang di Eventify!</h2>
-            <p>Kelola seluruh kegiatan dan pantau pendaftaran peserta.</p>
-          </div>
-          <span class="welcome-icon">📅</span>
-        </div>
+        <section id="dashboard">
+            <div class="welcome">
+                <div>
+                    <h2>Selamat Datang di Eventify!</h2>
+                    <p>Kelola seluruh kegiatan dan pantau pendaftaran peserta.</p>
+                </div>
+                <span class="welcome-icon">📅</span>
+            </div>
 
-        <div class="stats-grid">
-          <div class="stat-card">
-            <span>Total Acara</span>
-            <h2 id="totalEvents">0</h2>
-            <small>Semua acara</small>
-          </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span>Total Acara</span>
+                    <h2 id="totalEvents">0</h2>
+                    <small>Semua acara</small>
+                </div>
 
-          <div class="stat-card">
-            <span>Acara Mendatang</span>
-            <h2 id="upcomingEvents">0</h2>
-            <small>Belum dilaksanakan</small>
-          </div>
+                <div class="stat-card">
+                    <span>Acara Mendatang</span>
+                    <h2 id="upcomingEvents">0</h2>
+                    <small>Belum dilaksanakan</small>
+                </div>
 
-          <div class="stat-card">
-            <span>Acara Selesai</span>
-            <h2 id="completedEvents">0</h2>
-            <small>Sudah dilaksanakan</small>
-          </div>
+                <div class="stat-card">
+                    <span>Acara Selesai</span>
+                    <h2 id="completedEvents">0</h2>
+                    <small>Sudah dilaksanakan</small>
+                </div>
 
-          <div class="stat-card">
-            <span>Total Peserta</span>
-            <h2 id="totalParticipants">0</h2>
-            <small>Seluruh pendaftaran</small>
-          </div>
-        </div>
-      </section>
+                <div class="stat-card">
+                    <span>Total Peserta</span>
+                    <h2 id="totalParticipants">0</h2>
+                    <small>Seluruh pendaftaran</small>
+                </div>
+            </div>
+        </section>
 
-      <section id="events" class="events-section">
-        <div class="section-heading">
-          <div>
-            <h2>Daftar Acara</h2>
-            <p>Kelola acara yang telah dibuat.</p>
-          </div>
+        <section id="events" class="events-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Daftar Acara</h2>
+                    <p>Kelola acara yang telah dibuat.</p>
+                </div>
+            </div>
 
-          <button class="primary-btn" id="exportParticipantsBtn">
-            ↓ Export Peserta
-          </button>
-        </div>
-        <div class="toolbar">
-          <input
-            type="search"
-            id="searchInput"
-            placeholder="Cari nama acara..."
-          />
+            <div class="toolbar">
+                <input
+                    type="search"
+                    id="searchInput"
+                    placeholder="Cari nama acara..."
+                >
 
-          <select id="categoryFilter">
-            <option value="">Semua Kategori</option>
-            <option value="Seminar">Seminar</option>
-            <option value="Workshop">Workshop</option>
-            <option value="Webinar">Webinar</option>
-            <option value="Lomba">Lomba</option>
-            <option value="Lainnya">Lainnya</option>
-          </select>
+                <select id="categoryFilter">
+                    <option value="">Semua Kategori</option>
+                    <option value="Seminar">Seminar</option>
+                    <option value="Workshop">Workshop</option>
+                    <option value="Webinar">Webinar</option>
+                    <option value="Lomba">Lomba</option>
+                    <option value="Lainnya">Lainnya</option>
+                </select>
 
-          <select id="statusFilter">
-            <option value="">Semua Status</option>
-            <option value="upcoming">Mendatang</option>
-            <option value="ongoing">Berlangsung</option>
-            <option value="completed">Selesai</option>
-          </select>
-        </div>
+                <select id="statusFilter">
+                    <option value="">Semua Status</option>
+                    <option value="upcoming">Mendatang</option>
+                    <option value="ongoing">Berlangsung</option>
+                    <option value="completed">Selesai</option>
+                </select>
+            </div>
 
-        <div id="eventList" class="event-grid"></div>
-      </section>
+            <div id="eventList" class="event-grid"></div>
+            <nav id="pagination" class="pagination" aria-label="Navigasi halaman acara"></nav>
+        </section>
     </main>
 
     <!-- Modal tambah/edit acara -->
