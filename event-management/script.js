@@ -389,10 +389,12 @@ document
   .addEventListener("click", function () {
     const participants = events.flatMap((event) =>
       (event.participants || []).map((participant) => [
+        participant.id,
         participant.name,
         participant.email,
         event.name,
         event.date,
+        getStatusLabel(getEventStatus(event.date)),
         event.category,
         event.time,
         event.location,
@@ -405,10 +407,12 @@ document
     }
 
     const headers = [
+      "ID Peserta",
       "Nama Peserta",
       "Email",
       "Nama Acara",
       "Tanggal Acara",
+      "Status Acara",
       "Kategori Acara",
       "Waktu Acara",
       "Lokasi Acara",
