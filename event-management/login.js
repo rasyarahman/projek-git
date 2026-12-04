@@ -4,7 +4,7 @@ const errname = document.getElementById("errUser");
 const errpass = document.getElementById("errPass");
 const form = document.getElementById("loginForm");
 
-const user = [
+const defaultUsers = [
   {
     username: "Admin",
     password: "anakBasis123",
@@ -15,7 +15,9 @@ const user = [
   },
 ];
 
-const userJson = localStorage.setItem("user", JSON.stringify(user));
+if (!localStorage.getItem("user")) {
+  localStorage.setItem("user", JSON.stringify(defaultUsers));
+}
 
 nama.addEventListener("input", (e) => {
   nama.classList.remove("is-invalid");
@@ -36,49 +38,29 @@ form.addEventListener("submit", (e) => {
   const namaval = nama.value.trim();
   const passval = pass.value;
 
-  let isValid = true;
-
   if (namaval === "") {
     nama.classList.add("is-invalid");
     errname.textContent = "Username tidak boleh kosong!";
-    isValid = false;
   }
   if (passval === "") {
     pass.classList.add("is-invalid");
     errpass.textContent = "Password tidak boleh kosong!";
-    isValid = false;
   }
 
-  if (namaval) {
-    const found = user.find((u) => u.username === namaval);
-    if (!found) {
-      nama.classList.add("is-invalid");
-      errname.textContent = "Username tidak terdaftar!";
-      isValid = false;
-    }
+  if (!namaval || !passval) return;
+
+  const users = JSON.parse(localStorage.getItem("user") || "[]");
+  const found = users.find(
+    (u) => u.username === namaval && u.password === passval,
+  );
+
+  if (!found) {
+    nama.classList.add("is-invalid");
+    pass.classList.add("is-invalid");
+    errname.textContent = "Username atau password salah!";
+    errpass.textContent = "Username atau password salah!";
+    return;
   }
 
-  if (passval) {
-    const found = user.find((u) => u.password === passval);
-    if (!found) {
-      pass.classList.add("is-invalid");
-      errpass.textContent = "Password salah!";
-      isValid = false;
-    }
-  }
-
-  if (isValid) {
-    const users = JSON.parse(localStorage.getItem("user")) || user;
-    const found = users.find(
-      (u) => u.username === namaval && u.password === passval,
-    );
-
-    if (!found) {
-      nama.classList.add("is-invalid");
-      pass.classList.add("is-invalid");
-      errname.textContent = "Username atau password salah!";
-    } else {
-      window.location.href = "index.html"; // Perhatikan penggunaan tanda kutip
-    }
-  }
+  window.location.href = "index.html";
 });
