@@ -1,0 +1,368 @@
+
+const STORAGE_KEY = "eventify_events";
+
+let events = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+const eventModal = document.getElementById("eventModal");
+const participantModal = document.getElementById("participantModal");
+const eventForm = document.getElementById("eventForm");
+const participantForm = document.getElementById("participantForm");
+
+const eventList = document.getElementById("eventList");
+
+function saveData() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function getEventStatus(date) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const eventDate = new Date(date + "T00:00:00");
+
+    if (eventDate > today) return "upcoming";
+    if (eventDate < today) return "completed";
+    return "ongoing";
+}
+
+function getStatusLabel(status) {
+    const labels = {
+        upcoming: "Mendatang",
+        ongoing: "Berlangsung",
+        completed: "Selesai"
+    };
+
+    return labels[status];
+}
+
+function formatDate(date) {
+    return new Date(date + "T00:00:00").toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+}
+
+function updateDashboard() {
+    const totalParticipants = events.reduce(
+        (total, event) => total + (event.participants || []).length, 0
+    );
+
+    document.getElementById("totalEvents").textContent = events.length;
+
+    document.getElementById("upcomingEvents").textContent =
+        events.filter(event => getEventStatus(event.date) === "upcoming").length;
+
+    document.getElementById("completedEvents").textContent =
+        events.filter(event => getEventStatus(event.date) === "completed").length;
+
+    document.getElementById("totalParticipants").textContent =
+        totalParticipants;
+}
+
+function renderEvents() {
+    const search = document.getElementById("searchInput").value.toLowerCase();
+    const category = document.getElementById("categoryFilter").value;
+    const status = document.getElementById("statusFilter").value;
+
+    const filteredEvents = events.filter(event => {
+        const matchesSearch = event.name.toLowerCase().includes(search);
+        const matchesCategory = !category || event.category === category;
+        const matchesStatus = !status || getEventStatus(event.date) === status;
+
+        return matchesSearch && matchesCategory && matchesStatus;
+    });
+
+    if (filteredEvents.length === 0) {
+        eventList.innerHTML = `
+            <div class="empty-state">
+                <h3>Belum ada acara ditemukan</h3>
+                <p>Tambahkan acara baru atau ubah filter pencarian.</p>
+            </div>
+        `;
+        updateDashboard();
+        return;
+    }
+
+    eventList.innerHTML = filteredEvents.map(event => {
+        const eventStatus = getEventStatus(event.date);
+        const participants = event.participants || [];
+        const capacity = Number(event.capacity);
+        const percentage = capacity > 0
+            ? Math.min((participants.length / capacity) * 100, 100)
+            : 0;
+
+        return `
+            <article class="event-card">
+                <span class="category-badge">
+                    ${escapeHTML(event.category)}
+                </span>
+
+                <span class="status-badge status-${eventStatus}">
+                    ${getStatusLabel(eventStatus)}
+                </span>
+
+                <h3>${escapeHTML(event.name)}</h3>
+
+                <p>📅 ${formatDate(event.date)} · ${escapeHTML(event.time)}</p>
+                <p>📍 ${escapeHTML(event.location)}</p>
+                <p>👥 ${participants.length} / ${capacity} peserta</p>
+                <p>${escapeHTML(event.description || "Tidak ada deskripsi.")}</p>
+
+                <div class="event-progress">
+                    <div style="width: ${percentage}%"></div>
+                </div>
+
+                <small>${Math.round(percentage)}% kapasitas terisi</small>
+
+                <div class="event-actions">
+                    <button class="action-btn"
+                        data-action="participants" data-id="${event.id}">
+                        Peserta
+                    </button>
+
+                    <button class="action-btn"
+                        data-action="edit" data-id="${event.id}">
+                        Edit
+                    </button>
+
+                    <button class="action-btn delete"
+                        data-action="delete" data-id="${event.id}">
+                        Hapus
+                    </button>
+                </div>
+            </article>
+        `;
+    }).join("");
+
+    updateDashboard();
+}
+
+function openEventModal(event = null) {
+    eventForm.reset();
+    document.getElementById("eventId").value = event ? event.id : "";
+    document.getElementById("modalTitle").textContent =
+        event ? "Edit Acara" : "Tambah Acara";
+
+    if (event) {
+        document.getElementById("eventName").value = event.name;
+        document.getElementById("eventCategory").value = event.category;
+        document.getElementById("eventDate").value = event.date;
+        document.getElementById("eventTime").value = event.time;
+        document.getElementById("eventLocation").value = event.location;
+        document.getElementById("eventCapacity").value = event.capacity;
+        document.getElementById("eventDescription").value =
+            event.description || "";
+    }
+
+    eventModal.classList.add("show");
+}
+
+function closeEventModal() {
+    eventModal.classList.remove("show");
+}
+
+document.getElementById("openModalBtn").addEventListener("click", () => {
+    openEventModal();
+});
+
+document.getElementById("closeModalBtn").addEventListener("click", closeEventModal);
+
+eventForm.addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const id = document.getElementById("eventId").value;
+    const capacity = Number(document.getElementById("eventCapacity").value);
+
+    const existingEvent = events.find(event => event.id === id);
+
+    if (existingEvent && capacity < (existingEvent.participants || []).length) {
+        alert("Kapasitas tidak boleh lebih kecil dari jumlah peserta terdaftar.");
+        return;
+    }
+
+    const eventData = {
+        id: id || Date.now().toString(),
+        name: document.getElementById("eventName").value.trim(),
+        category: document.getElementById("eventCategory").value,
+        date: document.getElementById("eventDate").value,
+        time: document.getElementById("eventTime").value,
+        location: document.getElementById("eventLocation").value.trim(),
+        capacity,
+        description: document.getElementById("eventDescription").value.trim(),
+        participants: existingEvent ? existingEvent.participants : []
+    };
+
+    if (existingEvent) {
+        events = events.map(event =>
+            event.id === id ? eventData : event
+        );
+    } else {
+        events.push(eventData);
+    }
+
+    saveData();
+    renderEvents();
+    closeEventModal();
+    alert("Acara berhasil disimpan!");
+});
+
+function deleteEvent(id) {
+    const confirmed = confirm("Yakin ingin menghapus acara ini?");
+
+    if (!confirmed) return;
+
+    events = events.filter(event => event.id !== id);
+    saveData();
+    renderEvents();
+}
+
+function openParticipantModal(id) {
+    const event = events.find(event => event.id === id);
+    if (!event) return;
+
+    document.getElementById("participantEventId").value = id;
+    document.getElementById("participantTitle").textContent =
+        "Peserta - " + event.name;
+
+    participantForm.reset();
+    renderParticipants(event);
+    participantModal.classList.add("show");
+}
+
+function closeParticipantModal() {
+    participantModal.classList.remove("show");
+}
+
+document.getElementById("closeParticipantBtn")
+    .addEventListener("click", closeParticipantModal);
+
+function renderParticipants(event) {
+    const list = document.getElementById("participantList");
+    const participants = event.participants || [];
+
+    if (participants.length === 0) {
+        list.innerHTML = "<p>Belum ada peserta terdaftar.</p>";
+        return;
+    }
+
+    list.innerHTML = participants.map(participant => `
+        <div class="participant-item">
+            <div>
+                <strong>${escapeHTML(participant.name)}</strong><br>
+                <small>${escapeHTML(participant.email)}</small>
+            </div>
+
+            <button class="remove-participant"
+                data-remove="${participant.id}">
+                Hapus
+            </button>
+        </div>
+    `).join("");
+}
+
+participantForm.addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const id = document.getElementById("participantEventId").value;
+    const event = events.find(event => event.id === id);
+
+    if (!event) return;
+
+    const name = document.getElementById("participantName").value.trim();
+    const email = document.getElementById("participantEmail").value.trim();
+
+    if (event.participants.length >= Number(event.capacity)) {
+        alert("Maaf, kapasitas peserta sudah penuh.");
+        return;
+    }
+
+    const duplicate = event.participants.some(
+        participant => participant.email.toLowerCase() === email.toLowerCase()
+    );
+
+    if (duplicate) {
+        alert("Email tersebut sudah terdaftar di acara ini.");
+        return;
+    }
+
+    event.participants.push({
+        id: Date.now().toString(),
+        name,
+        email
+    });
+
+    saveData();
+    renderParticipants(event);
+    renderEvents();
+    participantForm.reset();
+
+    alert("Peserta berhasil didaftarkan!");
+});
+
+document.getElementById("participantList").addEventListener("click", function(e) {
+    const button = e.target.closest("[data-remove]");
+    if (!button) return;
+
+    const eventId = document.getElementById("participantEventId").value;
+    const event = events.find(event => event.id === eventId);
+
+    if (!event) return;
+
+    const participantId = button.dataset.remove;
+
+    if (!confirm("Hapus peserta ini?")) return;
+
+    event.participants = event.participants.filter(
+        participant => participant.id !== participantId
+    );
+
+    saveData();
+    renderParticipants(event);
+    renderEvents();
+});
+
+eventList.addEventListener("click", function(e) {
+    const button = e.target.closest("[data-action]");
+    if (!button) return;
+
+    const id = button.dataset.id;
+    const action = button.dataset.action;
+    const event = events.find(event => event.id === id);
+
+    if (action === "edit" && event) {
+        openEventModal(event);
+    }
+
+    if (action === "delete") {
+        deleteEvent(id);
+    }
+
+    if (action === "participants") {
+        openParticipantModal(id);
+    }
+});
+
+document.getElementById("searchInput").addEventListener("input", renderEvents);
+document.getElementById("categoryFilter").addEventListener("change", renderEvents);
+document.getElementById("statusFilter").addEventListener("change", renderEvents);
+
+eventModal.addEventListener("click", e => {
+    if (e.target === eventModal) closeEventModal();
+});
+
+participantModal.addEventListener("click", e => {
+    if (e.target === participantModal) closeParticipantModal();
+});
+
+renderEvents();
