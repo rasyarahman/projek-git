@@ -416,7 +416,15 @@ document
     const csvContent = [headers, ...participants]
       .map((row) =>
         row
-          .map((value) => `"${String(value ?? "").replace(/"/g, '""')}"`)
+          .map((value) => {
+            const text = String(value ?? "");
+
+            const safeText = /^[\u0000-\u0020]*[=+\-@]/.test(text)
+              ? "'" + text
+              : text;
+
+            return `"${safeText.replace(/"/g, '""')}"`;
+          })
           .join(","),
       )
       .join("\r\n");
