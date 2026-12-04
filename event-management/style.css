@@ -159,7 +159,7 @@ body {
     scroll-margin-top: 25px;
 }
 
-.event-banner{
+.event-banner-new{
     align-items: center;
     margin-bottom: 30px;
     padding: 35px 45px;
@@ -443,7 +443,7 @@ body {
 }
 
 @media (max-width: 1100px) {
-    .event-banner{
+    .event-banner-new{
         padding: 25px;
         min-height: 180px;
     }
@@ -517,7 +517,7 @@ body {
         font-size: 35px;
     }
 
-    .event-banner{
+    .event-banner-new{
         padding: 22px 20px;
         min-height: auto;
     }
