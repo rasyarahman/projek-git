@@ -49,6 +49,24 @@ form.addEventListener("submit", (e) => {
     isValid = false;
   }
 
+  if (namaval) {
+    const found = user.find((u) => u.username === namaval);
+    if (!found) {
+      nama.classList.add("is-invalid");
+      errname.textContent = "Username tidak terdaftar!";
+      isValid = false;
+    }
+  }
+
+  if (passval) {
+    const found = user.find((u) => u.password === passval);
+    if (!found) {
+      pass.classList.add("is-invalid");
+      errpass.textContent = "Password salah!";
+      isValid = false;
+    }
+  }
+
   if (isValid) {
     const users = JSON.parse(localStorage.getItem("user")) || user;
     const found = users.find(
@@ -58,10 +76,9 @@ form.addEventListener("submit", (e) => {
     if (!found) {
       nama.classList.add("is-invalid");
       pass.classList.add("is-invalid");
-      errname.textContent = "Username tidak terdaftar!";
-      errpass.textContent = "Password salah!"
+      errname.textContent = "Username atau password salah!";
     } else {
-      window.location.href = form.action;
+      window.location.href = "index.html"; // Perhatikan penggunaan tanda kutip
     }
   }
 });
