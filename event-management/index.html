@@ -1,39 +1,37 @@
-
 <!DOCTYPE html>
 <html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Eventify - Event Management System</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
     <aside class="sidebar">
-        <div class="brand">✦ Eventify</div>
+      <div class="brand">✦ Eventify</div>
 
-        <nav>
-            <a href="#dashboard" class="nav-link active">▦ Dashboard</a>
-            <a href="#events" class="nav-link">▣ Daftar Acara</a>
-        </nav>
+      <nav>
+        <a href="#dashboard" class="nav-link active">▦ Dashboard</a>
+        <a href="#events" class="nav-link">▣ Daftar Acara</a>
+      </nav>
 
-        <div class="sidebar-footer">
-            <p>Event Management System</p>
-            <small>Kelompok 5</small>
-        </div>
+      <div class="sidebar-footer">
+        <p>Event Management System</p>
+        <small>Kelompok 5</small>
+      </div>
     </aside>
 
     <main class="main-content">
         <header class="topbar">
             <div>
                 <h1>Event Management</h1>
-                <p>Kelola acara dan peserta dalam satu tempat.</p>
+                <p>Kelola acara dan peserta dalam satu tempat</p>
             </div>
             <div class="topbar-actions">
-                <a class="primary-btn login-btn" href="login.html">Logout</a>
-                <button type="button" class="primary-btn" id="darkModeToggle"
-                    aria-pressed="false">
-                    🌙 Dark 
+                <button class="theme-toggle" id="themetoggle" type="button"
+                    aria-label="Aktifkan mode gelap" title="Mode gelap">
+                    <span id="themeicon" aria-hidden="true">🌙</span>
+                    <span id="themelabel">Dark</span>
                 </button>
                 <button class="primary-btn" id="openModalBtn">
                     + Tambah Acara
@@ -78,6 +76,20 @@
         </section>
 
         <section id="events" class="events-section">
+            <!-- banner baru -->
+            <div class="event-banner">
+                <div class="banner-content">
+                    <span class="banner-label"> Eventify</span>
+
+                    <h2>Temulan dan kelola acara favoritmu</h2>
+                     
+                    <p>Jelajahi berbagai acara menarik mulai dari seminar, workshop, Webinar, hingga perlombaan yang menarik.
+                        Semua kegiatan dapat dikelola dengan mudah melalui Eventify
+                    </p>
+                    <a href="#" class="banner-btn">lihat daftar acara </a>
+                    
+                </div>
+            </div>
             <div class="section-heading">
                 <div>
                     <h2>Daftar Acara</h2>
@@ -116,82 +128,101 @@
 
     <!-- Modal tambah/edit acara -->
     <div class="modal" id="eventModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 id="modalTitle">Tambah Acara</h2>
-                <button class="close-btn" id="closeModalBtn">&times;</button>
-            </div>
-
-            <form id="eventForm">
-                <input type="hidden" id="eventId">
-
-                <label>Nama Acara</label>
-                <input type="text" id="eventName" required
-                    placeholder="Contoh: Seminar Teknologi">
-
-                <label>Kategori</label>
-                <select id="eventCategory" required>
-                    <option value="">Pilih kategori</option>
-                    <option value="Seminar">Seminar</option>
-                    <option value="Workshop">Workshop</option>
-                    <option value="Webinar">Webinar</option>
-                    <option value="Lomba">Lomba</option>
-                    <option value="Lainnya">Lainnya</option>
-                </select>
-
-                <label>Tanggal</label>
-                <input type="date" id="eventDate" required>
-
-                <label>Waktu</label>
-                <input type="time" id="eventTime" required>
-
-                <label>Lokasi</label>
-                <input type="text" id="eventLocation" required
-                    placeholder="Masukkan lokasi acara">
-
-                <label>Kapasitas Peserta</label>
-                <input type="number" id="eventCapacity" min="1" required>
-
-                <label>Deskripsi</label>
-                <textarea id="eventDescription" rows="3"
-                    placeholder="Deskripsi acara..."></textarea>
-
-                <button type="submit" class="primary-btn full-btn">
-                    Simpan Acara
-                </button>
-            </form>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="modalTitle">Tambah Acara</h2>
+          <button class="close-btn" id="closeModalBtn">&times;</button>
         </div>
+
+        <form id="eventForm">
+          <input type="hidden" id="eventId" />
+
+          <label>Nama Acara</label>
+          <input
+            type="text"
+            id="eventName"
+            required
+            placeholder="Contoh: Seminar Teknologi"
+          />
+
+          <label>Kategori</label>
+          <select id="eventCategory" required>
+            <option value="">Pilih kategori</option>
+            <option value="Seminar">Seminar</option>
+            <option value="Workshop">Workshop</option>
+            <option value="Webinar">Webinar</option>
+            <option value="Lomba">Lomba</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+
+          <label>Tanggal</label>
+          <input type="date" id="eventDate" required />
+
+          <label>Waktu</label>
+          <input type="time" id="eventTime" required />
+
+          <label>Lokasi</label>
+          <input
+            type="text"
+            id="eventLocation"
+            required
+            placeholder="Masukkan lokasi acara"
+          />
+
+          <label>Kapasitas Peserta</label>
+          <input type="number" id="eventCapacity" min="1" required />
+
+          <label>Deskripsi</label>
+          <textarea
+            id="eventDescription"
+            rows="3"
+            placeholder="Deskripsi acara..."
+          ></textarea>
+
+          <button type="submit" class="primary-btn full-btn">
+            Simpan Acara
+          </button>
+        </form>
+      </div>
     </div>
 
     <!-- Modal daftar peserta -->
     <div class="modal" id="participantModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 id="participantTitle">Daftar Peserta</h2>
-                <button class="close-btn" id="closeParticipantBtn">&times;</button>
-            </div>
-
-            <form id="participantForm">
-                <input type="hidden" id="participantEventId">
-
-                <label>Nama Peserta</label>
-                <input type="text" id="participantName" required
-                    placeholder="Nama lengkap">
-
-                <label>Email</label>
-                <input type="email" id="participantEmail" required
-                    placeholder="email@example.com">
-
-                <button type="submit" class="primary-btn full-btn">
-                    Daftarkan Peserta
-                </button>
-            </form>
-
-            <h3 class="participant-heading">Peserta Terdaftar</h3>
-            <div id="participantList"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="participantTitle">Daftar Peserta</h2>
+          <button class="close-btn" id="closeParticipantBtn">&times;</button>
         </div>
+
+        <form id="participantForm">
+          <input type="hidden" id="participantEventId" />
+
+          <label>Nama Peserta</label>
+          <input
+            type="text"
+            id="participantName"
+            required
+            placeholder="Nama lengkap"
+          />
+
+          <label>Email</label>
+          <input
+            type="email"
+            id="participantEmail"
+            required
+            placeholder="email@example.com"
+          />
+
+          <button type="submit" class="primary-btn full-btn">
+            Daftarkan Peserta
+          </button>
+        </form>
+
+        <h3 class="participant-heading">Peserta Terdaftar</h3>
+        <div id="participantList"></div>
+      </div>
     </div>
 
     <script src="script.js"></script>
-</body>
+  </body>
 </html>
