@@ -9,6 +9,9 @@ const eventForm = document.getElementById("eventForm");
 const participantForm = document.getElementById("participantForm");
 
 const eventList = document.getElementById("eventList");
+const eventPagination = document.getElementById("eventPagination");
+const EVENTS_PER_PAGE = 4;
+let currentPage = 1;
 
 function saveData() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
@@ -83,6 +86,30 @@ function renderEvents() {
         return matchesSearch && matchesCategory && matchesStatus;
     });
 
+    const pageCount = Math.max(1, Math.ceil(filteredEvents.length / EVENTS_PER_PAGE));
+    currentPage = Math.min(currentPage, pageCount);
+    eventPagination.hidden = false;
+    eventPagination.innerHTML = `
+        <button class="pagination-btn" data-page="${currentPage - 1}"
+            ${currentPage === 1 ? "disabled" : ""} aria-label="Halaman sebelumnya">
+            Sebelumnya
+        </button>
+        ${Array.from({ length: pageCount }, (_, index) => {
+            const page = index + 1;
+            return `
+                <button class="pagination-btn${page === currentPage ? " active" : ""}"
+                    data-page="${page}" aria-label="Halaman ${page}"
+                    ${page === currentPage ? 'aria-current="page"' : ""}>
+                    ${page}
+                </button>
+            `;
+        }).join("")}
+        <button class="pagination-btn" data-page="${currentPage + 1}"
+            ${currentPage === pageCount ? "disabled" : ""} aria-label="Halaman berikutnya">
+            Berikutnya
+        </button>
+    `;
+
     if (filteredEvents.length === 0) {
         eventList.innerHTML = `
             <div class="empty-state">
@@ -94,7 +121,10 @@ function renderEvents() {
         return;
     }
 
-    eventList.innerHTML = filteredEvents.map(event => {
+    const startIndex = (currentPage - 1) * EVENTS_PER_PAGE;
+    const pageEvents = filteredEvents.slice(startIndex, startIndex + EVENTS_PER_PAGE);
+
+    eventList.innerHTML = pageEvents.map(event => {
         const eventStatus = getEventStatus(event.date);
         const participants = event.participants || [];
         const capacity = Number(event.capacity);
@@ -147,6 +177,14 @@ function renderEvents() {
 
     updateDashboard();
 }
+
+eventPagination.addEventListener("click", event => {
+    const button = event.target.closest("[data-page]");
+    if (!button || button.disabled) return;
+
+    currentPage = Number(button.dataset.page);
+    renderEvents();
+});
 
 function openEventModal(event = null) {
     eventForm.reset();
@@ -353,9 +391,14 @@ eventList.addEventListener("click", function(e) {
     }
 });
 
-document.getElementById("searchInput").addEventListener("input", renderEvents);
-document.getElementById("categoryFilter").addEventListener("change", renderEvents);
-document.getElementById("statusFilter").addEventListener("change", renderEvents);
+function resetPagination() {
+    currentPage = 1;
+    renderEvents();
+}
+
+document.getElementById("searchInput").addEventListener("input", resetPagination);
+document.getElementById("categoryFilter").addEventListener("change", resetPagination);
+document.getElementById("statusFilter").addEventListener("change", resetPagination);
 
 eventModal.addEventListener("click", e => {
     if (e.target === eventModal) closeEventModal();
