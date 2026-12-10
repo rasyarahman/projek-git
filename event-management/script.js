@@ -10,8 +10,26 @@ const participantForm = document.getElementById("participantForm");
 
 const eventList = document.getElementById("eventList");
 const eventPagination = document.getElementById("eventPagination");
+const darkModeToggle = document.getElementById("darkModeToggle");
 const EVENTS_PER_PAGE = 4;
 let currentPage = 1;
+
+const DARK_MODE_KEY = "eventify_dark_mode";
+const darkModeEnabled = localStorage.getItem(DARK_MODE_KEY) === "true";
+
+function applyDarkMode(enabled) {
+    document.body.classList.toggle("dark-mode", enabled);
+    darkModeToggle.setAttribute("aria-pressed", String(enabled));
+    darkModeToggle.textContent = enabled ? "☀️ " : "🌙 ";
+}
+
+applyDarkMode(darkModeEnabled);
+
+darkModeToggle.addEventListener("click", () => {
+    const enabled = document.body.classList.toggle("dark-mode");
+    localStorage.setItem(DARK_MODE_KEY, String(enabled));
+    applyDarkMode(enabled);
+});
 
 function saveData() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
