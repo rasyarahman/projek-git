@@ -1,6 +1,6 @@
 const STORAGE_KEY = "eventify_events";
 const THEME_KEY = "eventify_theme";
-const EVENTS_PER_PAGE = 4;
+const EVENTS_PER_PAGE = 3;
 
 let events = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
 let currentPage = 1;
