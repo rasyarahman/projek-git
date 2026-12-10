@@ -1,6 +1,6 @@
 const STORAGE_KEY = "eventify_events";
 const THEME_KEY = "eventify_theme";
-const EVENTS_PER_PAGE = 6;
+const EVENTS_PER_PAGE = 4;
 
 let events = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
 let currentPage = 1;
@@ -44,26 +44,6 @@ const participantForm = document.getElementById("participantForm");
 
 const eventList = document.getElementById("eventList");
 const eventPagination = document.getElementById("eventPagination");
-const darkModeToggle = document.getElementById("darkModeToggle");
-const EVENTS_PER_PAGE = 4;
-let currentPage = 1;
-
-const DARK_MODE_KEY = "eventify_dark_mode";
-const darkModeEnabled = localStorage.getItem(DARK_MODE_KEY) === "true";
-
-function applyDarkMode(enabled) {
-    document.body.classList.toggle("dark-mode", enabled);
-    darkModeToggle.setAttribute("aria-pressed", String(enabled));
-    darkModeToggle.textContent = enabled ? "☀️ " : "🌙 ";
-}
-
-applyDarkMode(darkModeEnabled);
-
-darkModeToggle.addEventListener("click", () => {
-    const enabled = document.body.classList.toggle("dark-mode");
-    localStorage.setItem(DARK_MODE_KEY, String(enabled));
-    applyDarkMode(enabled);
-});
 
 function saveData() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
@@ -131,6 +111,32 @@ function updateDashboard() {
   document.getElementById("totalParticipants").textContent = totalParticipants;
 }
 
+function renderPagination(totalPages) {
+  const pageCount = Math.max(totalPages, 1);
+  currentPage = Math.min(currentPage, pageCount);
+  eventPagination.hidden = false;
+  eventPagination.innerHTML = `
+    <button class="pagination-btn" data-page="${currentPage - 1}"
+      ${currentPage === 1 ? "disabled" : ""} aria-label="Halaman sebelumnya">
+      Sebelumnya
+    </button>
+    ${Array.from({ length: pageCount }, (_, index) => {
+      const page = index + 1;
+      return `
+        <button class="pagination-btn${page === currentPage ? " active" : ""}"
+          data-page="${page}" aria-label="Halaman ${page}"
+          ${page === currentPage ? 'aria-current="page"' : ""}>
+          ${page}
+        </button>
+      `;
+    }).join("")}
+    <button class="pagination-btn" data-page="${currentPage + 1}"
+      ${currentPage === pageCount ? "disabled" : ""} aria-label="Halaman berikutnya">
+      Berikutnya
+    </button>
+  `;
+}
+
 function renderEvents() {
   const search = document.getElementById("searchInput").value.toLowerCase();
   const category = document.getElementById("categoryFilter").value;
@@ -144,106 +150,75 @@ function renderEvents() {
     return matchesSearch && matchesCategory && matchesStatus;
   });
 
-    const totalPages = Math.ceil(filteredEvents.length / EVENTS_PER_PAGE);
+  const totalPages = Math.ceil(filteredEvents.length / EVENTS_PER_PAGE);
+  renderPagination(totalPages);
 
-    if (totalPages > 0 && currentPage > totalPages) {
-        currentPage = totalPages;
-    }
-
-    const pageCount = Math.max(1, Math.ceil(filteredEvents.length / EVENTS_PER_PAGE));
-    currentPage = Math.min(currentPage, pageCount);
-    eventPagination.hidden = false;
-    eventPagination.innerHTML = `
-        <button class="pagination-btn" data-page="${currentPage - 1}"
-            ${currentPage === 1 ? "disabled" : ""} aria-label="Halaman sebelumnya">
-            Sebelumnya
-        </button>
-        ${Array.from({ length: pageCount }, (_, index) => {
-            const page = index + 1;
-            return `
-                <button class="pagination-btn${page === currentPage ? " active" : ""}"
-                    data-page="${page}" aria-label="Halaman ${page}"
-                    ${page === currentPage ? 'aria-current="page"' : ""}>
-                    ${page}
-                </button>
-            `;
-        }).join("")}
-        <button class="pagination-btn" data-page="${currentPage + 1}"
-            ${currentPage === pageCount ? "disabled" : ""} aria-label="Halaman berikutnya">
-            Berikutnya
-        </button>
+  if (filteredEvents.length === 0) {
+    eventList.innerHTML = `
+      <div class="empty-state">
+        <h3>Belum ada acara ditemukan</h3>
+        <p>Tambahkan acara baru atau ubah filter pencarian.</p>
+      </div>
     `;
-
-    if (filteredEvents.length === 0) {
-        currentPage = 1;
-        eventList.innerHTML = `
-            <div class="empty-state">
-                <h3>Belum ada acara ditemukan</h3>
-                <p>Tambahkan acara baru atau ubah filter pencarian.</p>
-            </div>
-        `;
-        renderPagination(0);
-        updateDashboard();
-        return;
-    }
-
-    const startIndex = (currentPage - 1) * EVENTS_PER_PAGE;
-    const pageEvents = filteredEvents.slice(startIndex, startIndex + EVENTS_PER_PAGE);
-
-    eventList.innerHTML = pageEvents.map(event => {
-        const eventStatus = getEventStatus(event.date);
-        const participants = event.participants || [];
-        const capacity = Number(event.capacity);
-        const percentage = capacity > 0
-            ? Math.min((participants.length / capacity) * 100, 100)
-            : 0;
-
-        return `
-            <article class="event-card">
-                <span class="category-badge">
-                    ${escapeHTML(event.category)}
-                </span>
-
-                <span class="status-badge status-${eventStatus}">
-                    ${getStatusLabel(eventStatus)}
-                </span>
-
-                <h3>${escapeHTML(event.name)}</h3>
-
-                <p>📅 ${formatDate(event.date)} · ${escapeHTML(event.time)}</p>
-                <p>📍 ${escapeHTML(event.location)}</p>
-                <p>👥 ${participants.length} / ${capacity} peserta</p>
-                <p>${escapeHTML(event.description || "Tidak ada deskripsi.")}</p>
-
-                <div class="event-progress">
-                    <div style="width: ${percentage}%"></div>
-                </div>
-
-                <small>${Math.round(percentage)}% kapasitas terisi</small>
-
-                <div class="event-actions">
-                    <button class="action-btn"
-                        data-action="participants" data-id="${event.id}">
-                        Peserta
-                    </button>
-
-                    <button class="action-btn"
-                        data-action="edit" data-id="${event.id}">
-                        Edit
-                    </button>
-
-                    <button class="action-btn delete"
-                        data-action="delete" data-id="${event.id}">
-                        Hapus
-                    </button>
-                </div>
-            </article>
-        `;
-    })
-    .join("");
-
-    renderPagination(totalPages);
     updateDashboard();
+    return;
+  }
+
+  const startIndex = (currentPage - 1) * EVENTS_PER_PAGE;
+  const pageEvents = filteredEvents.slice(startIndex, startIndex + EVENTS_PER_PAGE);
+
+  eventList.innerHTML = pageEvents.map((event) => {
+    const eventStatus = getEventStatus(event.date);
+    const participants = event.participants || [];
+    const capacity = Number(event.capacity);
+    const percentage = capacity > 0
+      ? Math.min((participants.length / capacity) * 100, 100)
+      : 0;
+
+    return `
+      <article class="event-card">
+        <span class="category-badge">
+          ${escapeHTML(event.category)}
+        </span>
+
+        <span class="status-badge status-${eventStatus}">
+          ${getStatusLabel(eventStatus)}
+        </span>
+
+        <h3>${escapeHTML(event.name)}</h3>
+
+        <p>📅 ${formatDate(event.date)} · ${escapeHTML(event.time)}</p>
+        <p>📍 ${escapeHTML(event.location)}</p>
+        <p>👥 ${participants.length} / ${capacity} peserta</p>
+        <p>${escapeHTML(event.description || "Tidak ada deskripsi.")}</p>
+
+        <div class="event-progress">
+          <div style="width: ${percentage}%"></div>
+        </div>
+
+        <small>${Math.round(percentage)}% kapasitas terisi</small>
+
+        <div class="event-actions">
+          <button class="action-btn"
+            data-action="participants" data-id="${event.id}">
+            Peserta
+          </button>
+
+          <button class="action-btn"
+            data-action="edit" data-id="${event.id}">
+            Edit
+          </button>
+
+          <button class="action-btn delete"
+            data-action="delete" data-id="${event.id}">
+            Hapus
+          </button>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  updateDashboard();
 }
 
 eventPagination.addEventListener("click", event => {
@@ -253,54 +228,6 @@ eventPagination.addEventListener("click", event => {
     currentPage = Number(button.dataset.page);
     renderEvents();
 });
-
-function openEventModal(event = null) {
-    eventForm.reset();
-    document.getElementById("eventId").value = event ? event.id : "";
-    document.getElementById("modalTitle").textContent =
-        event ? "Edit Acara" : "Tambah Acara";
-
-    if (event) {
-        document.getElementById("eventName").value = event.name;
-        document.getElementById("eventCategory").value = event.category;
-        document.getElementById("eventDate").value = event.date;
-        document.getElementById("eventTime").value = event.time;
-        document.getElementById("eventLocation").value = event.location;
-        document.getElementById("eventCapacity").value = event.capacity;
-        document.getElementById("eventDescription").value =
-            event.description || "";
-    }
-
-    const pages = [];
-    pages.push(`
-        <button class="pagination-btn" type="button"
-            data-page="${currentPage - 1}" ${currentPage === 1 ? "disabled" : ""}
-            aria-label="Halaman sebelumnya">
-            &laquo;
-        </button>
-    `);
-
-    for (let page = 1; page <= totalPages; page++) {
-        pages.push(`
-            <button class="pagination-btn ${page === currentPage ? "active" : ""}"
-                type="button" data-page="${page}"
-                ${page === currentPage ? 'aria-current="page"' : ""}
-                aria-label="Halaman ${page}">
-                ${page}
-            </button>
-        `);
-    }
-
-    pages.push(`
-        <button class="pagination-btn" type="button"
-            data-page="${currentPage + 1}" ${currentPage === totalPages ? "disabled" : ""}
-            aria-label="Halaman berikutnya">
-            &raquo;
-        </button>
-    `);
-
-    pagination.innerHTML = pages.join("");
-}
 
 function openEventModal(event = null) {
   eventForm.reset();
@@ -438,15 +365,16 @@ participantForm.addEventListener("submit", function (e) {
 
   if (!event) return;
 
+  const participants = event.participants || (event.participants = []);
   const name = document.getElementById("participantName").value.trim();
   const email = document.getElementById("participantEmail").value.trim();
 
-  if (event.participants.length >= Number(event.capacity)) {
+  if (participants.length >= Number(event.capacity)) {
     alert("Maaf, kapasitas peserta sudah penuh.");
     return;
   }
 
-  const duplicate = event.participants.some(
+  const duplicate = participants.some(
     (participant) => participant.email.toLowerCase() === email.toLowerCase(),
   );
 
@@ -455,7 +383,7 @@ participantForm.addEventListener("submit", function (e) {
     return;
   }
 
-  event.participants.push({
+  participants.push({
     id: Date.now().toString(),
     name,
     email,
