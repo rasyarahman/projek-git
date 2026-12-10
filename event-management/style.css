@@ -9,26 +9,20 @@
     --primary: #635bdb;
     --primary-dark: #4e46bd;
     --background: #f5f6fa;
-    --surface: #ffffff;
-    --surface-soft: #efeeff;
-    --surface-hover: #e5e3ff;
-    --progress: #eeeef3;
+    --surface: #fff;
     --text: #25263a;
     --muted: #77798c;
     --border: #e8e9f0;
 }
 
-:root[data-theme="dark"] {
-    --primary: #9b96ff;
-    --primary-dark: #817bea;
-    --background: #171821;
-    --surface: #22232f;
-    --surface-soft: #34344d;
-    --surface-hover: #403f62;
-    --progress: #343642;
-    --text: #f2f3f7;
-    --muted: #b1b3c1;
-    --border: #393a48;
+body.dark-mode {
+    --primary: #918aff;
+    --primary-dark: #766fe8;
+    --background: #171923;
+    --surface: #232634;
+    --text: #f1f2f8;
+    --muted: #b2b5c5;
+    --border: #3b3e50;
 }
 
 body {
@@ -98,26 +92,13 @@ body {
 
 .topbar-actions {
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
     gap: 10px;
 }
 
-.theme-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    min-height: 42px;
-    padding: 10px 13px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--surface);
-    color: var(--text);
-    cursor: pointer;
-    font-weight: bold;
-}
-
-.theme-toggle:hover {
-    background: var(--surface-soft);
+.login-btn {
+    display: inline-block;
+    text-decoration: none;
 }
 
 .topbar h1 {
@@ -276,11 +257,11 @@ body {
 .toolbar input,
 .toolbar select {
     background: var(--surface);
-    color: var(--text);
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 12px;
     outline: none;
+    color: var(--text);
 }
 
 .toolbar input {
@@ -344,7 +325,7 @@ body {
 
 .event-progress {
     height: 7px;
-    background: var(--progress);
+    background: var(--border);
     border-radius: 10px;
     overflow: hidden;
     margin: 13px 0;
@@ -396,18 +377,21 @@ body {
     justify-content: center;
     flex-wrap: wrap;
     gap: 8px;
-    margin-top: 22px;
+    margin-top: 24px;
+}
+
+.pagination[hidden] {
+    display: none;
 }
 
 .pagination-btn {
-    min-width: 40px;
-    height: 40px;
+    min-width: 38px;
+    padding: 9px 12px;
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 7px;
     background: var(--surface);
     color: var(--text);
     cursor: pointer;
-    font-weight: bold;
 }
 
 .pagination-btn:hover:not(:disabled),
@@ -418,8 +402,9 @@ body {
 }
 
 .pagination-btn:disabled {
-    opacity: .45;
+    color: var(--muted);
     cursor: not-allowed;
+    opacity: .6;
 }
 
 .modal {
@@ -485,6 +470,8 @@ body {
     padding: 11px;
     font: inherit;
     outline: none;
+    background: var(--surface);
+    color: var(--text);
 }
 
 .modal input:focus,
@@ -521,6 +508,37 @@ body {
     color: #d43c3c;
     background: none;
     cursor: pointer;
+}
+
+body.dark-mode .nav-link:hover,
+body.dark-mode .nav-link.active {
+    background: #34314d;
+}
+
+body.dark-mode .category-badge,
+body.dark-mode .action-btn {
+    background: #34314d;
+    color: #c4c0ff;
+}
+
+body.dark-mode .status-upcoming {
+    background: #18364a;
+    color: #91d6ff;
+}
+
+body.dark-mode .status-ongoing {
+    background: #49391e;
+    color: #ffd17a;
+}
+
+body.dark-mode .status-completed {
+    background: #1c3e2d;
+    color: #8fe0af;
+}
+
+body.dark-mode .action-btn.delete {
+    background: #482a30;
+    color: #ff9a9a;
 }
 
 @media (max-width: 1100px) {

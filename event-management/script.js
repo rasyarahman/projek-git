@@ -43,7 +43,27 @@ const eventForm = document.getElementById("eventForm");
 const participantForm = document.getElementById("participantForm");
 
 const eventList = document.getElementById("eventList");
-const pagination = document.getElementById("pagination");
+const eventPagination = document.getElementById("eventPagination");
+const darkModeToggle = document.getElementById("darkModeToggle");
+const EVENTS_PER_PAGE = 4;
+let currentPage = 1;
+
+const DARK_MODE_KEY = "eventify_dark_mode";
+const darkModeEnabled = localStorage.getItem(DARK_MODE_KEY) === "true";
+
+function applyDarkMode(enabled) {
+    document.body.classList.toggle("dark-mode", enabled);
+    darkModeToggle.setAttribute("aria-pressed", String(enabled));
+    darkModeToggle.textContent = enabled ? "☀️ " : "🌙 ";
+}
+
+applyDarkMode(darkModeEnabled);
+
+darkModeToggle.addEventListener("click", () => {
+    const enabled = document.body.classList.toggle("dark-mode");
+    localStorage.setItem(DARK_MODE_KEY, String(enabled));
+    applyDarkMode(enabled);
+});
 
 function saveData() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
@@ -130,6 +150,30 @@ function renderEvents() {
         currentPage = totalPages;
     }
 
+    const pageCount = Math.max(1, Math.ceil(filteredEvents.length / EVENTS_PER_PAGE));
+    currentPage = Math.min(currentPage, pageCount);
+    eventPagination.hidden = false;
+    eventPagination.innerHTML = `
+        <button class="pagination-btn" data-page="${currentPage - 1}"
+            ${currentPage === 1 ? "disabled" : ""} aria-label="Halaman sebelumnya">
+            Sebelumnya
+        </button>
+        ${Array.from({ length: pageCount }, (_, index) => {
+            const page = index + 1;
+            return `
+                <button class="pagination-btn${page === currentPage ? " active" : ""}"
+                    data-page="${page}" aria-label="Halaman ${page}"
+                    ${page === currentPage ? 'aria-current="page"' : ""}>
+                    ${page}
+                </button>
+            `;
+        }).join("")}
+        <button class="pagination-btn" data-page="${currentPage + 1}"
+            ${currentPage === pageCount ? "disabled" : ""} aria-label="Halaman berikutnya">
+            Berikutnya
+        </button>
+    `;
+
     if (filteredEvents.length === 0) {
         currentPage = 1;
         eventList.innerHTML = `
@@ -144,10 +188,7 @@ function renderEvents() {
     }
 
     const startIndex = (currentPage - 1) * EVENTS_PER_PAGE;
-    const pageEvents = filteredEvents.slice(
-        startIndex,
-        startIndex + EVENTS_PER_PAGE
-    );
+    const pageEvents = filteredEvents.slice(startIndex, startIndex + EVENTS_PER_PAGE);
 
     eventList.innerHTML = pageEvents.map(event => {
         const eventStatus = getEventStatus(event.date);
@@ -205,10 +246,29 @@ function renderEvents() {
     updateDashboard();
 }
 
-function renderPagination(totalPages) {
-    if (totalPages <= 1) {
-        pagination.innerHTML = "";
-        return;
+eventPagination.addEventListener("click", event => {
+    const button = event.target.closest("[data-page]");
+    if (!button || button.disabled) return;
+
+    currentPage = Number(button.dataset.page);
+    renderEvents();
+});
+
+function openEventModal(event = null) {
+    eventForm.reset();
+    document.getElementById("eventId").value = event ? event.id : "";
+    document.getElementById("modalTitle").textContent =
+        event ? "Edit Acara" : "Tambah Acara";
+
+    if (event) {
+        document.getElementById("eventName").value = event.name;
+        document.getElementById("eventCategory").value = event.category;
+        document.getElementById("eventDate").value = event.date;
+        document.getElementById("eventTime").value = event.time;
+        document.getElementById("eventLocation").value = event.location;
+        document.getElementById("eventCapacity").value = event.capacity;
+        document.getElementById("eventDescription").value =
+            event.description || "";
     }
 
     const pages = [];
@@ -454,32 +514,14 @@ eventList.addEventListener("click", function (e) {
   }
 });
 
-document.getElementById("searchInput").addEventListener("input", () => {
+function resetPagination() {
     currentPage = 1;
     renderEvents();
-});
+}
 
-document.getElementById("categoryFilter").addEventListener("change", () => {
-    currentPage = 1;
-    renderEvents();
-});
-
-document.getElementById("statusFilter").addEventListener("change", () => {
-    currentPage = 1;
-    renderEvents();
-});
-
-pagination.addEventListener("click", function(e) {
-    const button = e.target.closest("[data-page]");
-    if (!button || button.disabled) return;
-
-    currentPage = Number(button.dataset.page);
-    renderEvents();
-    document.getElementById("events").scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-    });
-});
+document.getElementById("searchInput").addEventListener("input", resetPagination);
+document.getElementById("categoryFilter").addEventListener("change", resetPagination);
+document.getElementById("statusFilter").addEventListener("change", resetPagination);
 
 eventModal.addEventListener("click", e => {
     if (e.target === eventModal) closeEventModal();
